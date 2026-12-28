@@ -1,0 +1,8 @@
+{
+  "appId": "com.facelesstech.bubbleshooter",
+  "appName": "Bubble Shooter",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
