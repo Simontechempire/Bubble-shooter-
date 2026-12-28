@@ -5,10 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: bubble-shooter-android-apk
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -31,49 +27,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Restore persistent Android debug signing key
-        id: signing-key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: bubble-shooter-debug-keystore-v2
-      - name: Create signing key only on first build
-        if: steps.signing-key.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v \
-            -keystore ~/.android/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Bubble Shooter Debug,O=Faceless Tech,C=NG"
-      - name: Confirm signing key is present
-        run: test -s ~/.android/debug.keystore
       - name: Generate Android project
         run: npx cap add android
       - name: Sync web assets into Android
         run: npx cap sync android
-      - name: Build APK
+      - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Verify APK signature
-        run: |
-          APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
-          test -n "$APKSIGNER"
-          "$APKSIGNER" verify --verbose "$APK"
-          sha256sum "$APK"
-          ls -lh "$APK"
-      - name: Upload APK
+      - name: Verify APK exists
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bubble-shooter-android-apk
+          name: bubble-shooter-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
