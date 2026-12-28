@@ -38,14 +38,33 @@ jobs:
       - name: Sync web assets into Android
         run: npx cap sync android
 
+      - name: Set Android install compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          s, min_count = re.subn(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 23', s)
+          s, target_count = re.subn(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 32', s)
+          if min_count != 1 or target_count != 1:
+              raise SystemExit("Could not safely set Android SDK compatibility values")
+          p.write_text(s)
+          print("Configured minSdkVersion=23 and targetSdkVersion=32")
+          PY
+
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Verify APK exists
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --verbose "$APK"
+          sha256sum "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
