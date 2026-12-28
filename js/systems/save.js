@@ -1,0 +1,1 @@
+const KEY="faceless-bubble-v2",base={best:0,unlocked:1,completed:0,sound:true,games:0,popped:0,dropped:0};export function loadSave(){try{return{...base,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{return{...base};}}export function persist(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}}
