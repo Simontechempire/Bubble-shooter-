@@ -31,7 +31,8 @@ export class BubbleShooter {
     this.width = rect.width; this.height = rect.height;
     this.canvas.width = Math.round(rect.width*dpr); this.canvas.height = Math.round(rect.height*dpr);
     this.ctx.setTransform(dpr,0,0,dpr,0,0);
-    this.radius = Math.min(18, this.width/(COLS+1)*.43);
+    this.radius = Math.min(22, this.width/(COLS*2+1)*.9);
+    this.boardLeft = (this.width-this.radius*17)/2;
     this.cellW = this.radius*2;
     this.top = 18;
     this.shooterY = this.height - this.radius*2.1;
@@ -97,7 +98,7 @@ export class BubbleShooter {
   }
   position(r,c) {
     const offset=r%2 ? this.radius : 0;
-    return {x:this.radius+c*this.radius*2+offset,y:this.top+r*this.radius*1.72};
+    return {x:this.boardLeft+this.radius+c*this.radius*2+offset,y:this.top+r*this.radius*1.72};
   }
   nearestCell(x,y) {
     let best=null,dist=Infinity;
