@@ -1,0 +1,7 @@
+export const ROWS=14,COLS=8;
+export const neighbors=(r,c)=>(r%2?[[r,c-1],[r,c+1],[r-1,c],[r-1,c+1],[r+1,c],[r+1,c+1]]:[[r,c-1],[r,c+1],[r-1,c-1],[r-1,c],[r+1,c-1],[r+1,c]]).filter(([y,x])=>y>=0&&y<ROWS&&x>=0&&x<COLS);
+export const emptyGrid=()=>Array.from({length:ROWS},()=>Array(COLS).fill(null));
+export function groupAt(g,r,c){const color=g[r]?.[c];if(color==null)return[];const q=[[r,c]],seen=new Set(),out=[];while(q.length){const [y,x]=q.pop(),k=y+":"+x;if(seen.has(k)||g[y]?.[x]!==color)continue;seen.add(k);out.push([y,x]);q.push(...neighbors(y,x));}return out;}
+export function floating(g){const q=[];for(let c=0;c<COLS;c++)if(g[0][c]!=null)q.push([0,c]);const seen=new Set();while(q.length){const [r,c]=q.pop(),k=r+":"+c;if(seen.has(k)||g[r]?.[c]==null)continue;seen.add(k);q.push(...neighbors(r,c));}const out=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(g[r][c]!=null&&!seen.has(r+":"+c))out.push([r,c]);return out;}
+export function landingCell(g,x,y,pos,r){let best=null,bd=Infinity;for(let row=0;row<ROWS;row++)for(let col=0;col<COLS;col++){if(g[row][col]!=null)continue;const adjacent=neighbors(row,col).some(([a,b])=>g[a][b]!=null);if(!adjacent&&row!==0)continue;const p=pos(row,col),d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=[row,col];}}return best;}
+export const activeColors=g=>[...new Set(g.flat().filter(v=>v!=null))];
