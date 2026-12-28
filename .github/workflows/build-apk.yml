@@ -14,30 +14,98 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install dependencies
         run: npm install
+
       - name: Build game assets
         run: npm run build
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Restore permanent Android signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Android signing secrets are missing. Add the four ANDROID_* secrets documented in the repository README."
+            exit 1
+          fi
+          mkdir -p android-signing
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android-signing/bubble-shooter.jks
+          test -s android-signing/bubble-shooter.jks
+          echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/android-signing/bubble-shooter.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Generate Android project
         run: npx cap add android
+
       - name: Sync web assets into Android
         run: npx cap sync android
-      - name: Build debug APK
+
+      - name: Configure stable signing for debug APK
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          signing = """
+              signingConfigs {
+                  stable {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" in s:
+              raise SystemExit("Unexpected existing signingConfigs block; refusing to overwrite it.")
+          s = s.replace("android {", "android {" + signing, 1)
+          if "buildTypes {" in s:
+              s = s.replace(
+                  "buildTypes {",
+                  'buildTypes {\n        debug {\n            signingConfig signingConfigs.stable\n        }',
+                  1
+              )
+          else:
+              pos = s.rfind("}")
+              if pos < 0:
+                  raise SystemExit("Could not find android block end in build.gradle")
+              s = s[:pos] + """
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.stable
+                  }
+              }
+          """ + s[pos:]
+          p.write_text(s)
+          PY
+
+      - name: Build signed debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - name: Verify APK exists
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
