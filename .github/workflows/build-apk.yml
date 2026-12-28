@@ -18,26 +18,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
         run: npm install
-      - name: Build game
+      - name: Build game assets
         run: npm run build
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Add Android platform
+      - name: Generate Android project
         run: npx cap add android
-      - name: Sync Android project
+      - name: Sync web assets into Android
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: bubble-shooter-debug-apk
