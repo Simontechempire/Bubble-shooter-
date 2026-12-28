@@ -1,5 +1,5 @@
 {
-  "appId": "com.facelesstech.bubbleshooter",
+  "appId": "com.facelesstech.bubbleshooter.v2",
   "appName": "Bubble Shooter",
   "webDir": "dist",
   "server": {
