@@ -1,0 +1,3 @@
+import {emptyGrid,COLS} from "../core/hex-grid.js";
+const layouts=[{rows:5,colors:4,shots:6},{rows:6,colors:4,shots:5},{rows:6,colors:5,shots:5},{rows:7,colors:5,shots:4},{rows:8,colors:6,shots:4}];
+export function createLevel(level){const cfg=layouts[Math.min(level-1,layouts.length-1)]||{rows:9,colors:6,shots:3};const grid=emptyGrid();for(let r=0;r<cfg.rows;r++)for(let c=0;c<COLS;c++)if((r+c+level)%13!==0)grid[r][c]=Math.floor(Math.random()*cfg.colors);const color=Math.floor(Math.random()*cfg.colors);grid[cfg.rows-1][2]=color;grid[cfg.rows-1][3]=color;return{grid,cfg};}
