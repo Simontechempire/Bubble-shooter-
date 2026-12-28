@@ -1,1 +1,67 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#10152b"><title>Bubble Shooter</title></head><body><main id="app"><header class="topbar"><div class="brand"><span class="brand-mark">✦</span><div><strong>BUBBLE</strong><small>SHOOTER</small></div></div><button class="icon-button" id="soundBtn" data-on="true">♫</button></header><section class="stats"><div class="stat"><span>SCORE</span><strong id="score">0</strong></div><div class="stat level-stat"><span>LEVEL</span><strong id="level">1</strong></div><div class="stat"><span>BEST</span><strong id="best">0</strong></div></section><section class="game-shell"><div class="board-wrap"><canvas id="game" aria-label="Bubble shooter board"></canvas><div class="overlay" id="overlay"><div class="overlay-card"><div class="overlay-orb">🫧</div><h1 id="overlayTitle">Ready to pop?</h1><p id="overlayText">Aim, bounce shots off the walls and match three or more bubbles.</p><button class="primary-button" id="startBtn">PLAY NOW</button></div></div></div></section><footer class="controls"><div class="next-bubble"><span>NEXT</span><canvas id="nextBubble" width="64" height="64"></canvas></div><button class="utility" id="swapBtn">⇄ <span>SWAP</span></button><button class="utility" id="bombBtn">✹ <span>BOMB 1</span></button><div class="aim-hint"><span id="shots">6</span> SHOTS LEFT</div><button class="pause-button" id="pauseBtn">Ⅱ</button></footer><div class="bottom-note">AIM • BANK • MATCH • POP</div></main><script type="module" src="/js/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#1478c9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Bubble Shooter</title>
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div class="brand-name"><strong>BUBBLE</strong><small>SHOOTER</small></div>
+      </div>
+      <div class="top-actions">
+        <div class="level-pill"><span>LEVEL</span><strong id="level">1</strong></div>
+        <button class="icon-button" id="soundBtn" data-on="true" aria-label="Toggle sound">♫</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Game statistics">
+      <div class="stat score-stat"><span>YOUR SCORE</span><strong id="score">0</strong></div>
+      <div class="stat best-stat"><span>BEST SCORE</span><strong id="best">0</strong></div>
+    </section>
+
+    <section class="game-shell">
+      <div class="board-heading">
+        <span class="board-label"><i></i> POP THE BUBBLES</span>
+        <span class="board-tip">MATCH 3 OR MORE</span>
+      </div>
+      <div class="board-wrap">
+        <div class="board-glow" aria-hidden="true"></div>
+        <canvas id="game" aria-label="Bubble shooter board"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <div class="overlay-orb">🫧</div>
+            <div class="overlay-kicker">BUBBLE SHOOTER</div>
+            <h1 id="overlayTitle">Ready to pop?</h1>
+            <p id="overlayText">Aim carefully, bounce bubbles off the walls and match three or more to clear the board.</p>
+            <button class="primary-button" id="startBtn">PLAY NOW <span>➜</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-panel">
+      <div class="shot-counter">
+        <span class="counter-number" id="shots">6</span>
+        <span class="counter-label">SHOTS<br>LEFT</span>
+      </div>
+      <div class="controls">
+        <div class="next-bubble">
+          <span class="control-caption">NEXT</span>
+          <canvas id="nextBubble" width="64" height="64"></canvas>
+        </div>
+        <button class="utility swap-button" id="swapBtn" aria-label="Swap bubbles"><b>⇄</b><span>SWAP</span></button>
+        <button class="utility bomb-button" id="bombBtn" aria-label="Use bomb"><b>✹</b><span>BOMB 1</span></button>
+        <button class="pause-button" id="pauseBtn" aria-label="Pause game">Ⅱ</button>
+      </div>
+    </section>
+    <footer class="bottom-note"><span>✦</span> AIM <i>•</i> BOUNCE <i>•</i> MATCH <i>•</i> POP <span>✦</span></footer>
+  </main>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
