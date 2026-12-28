@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: bubble-shooter-android-apk
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -14,67 +18,62 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install dependencies
         run: npm install
-
       - name: Build game assets
         run: npm run build
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
-      # Keep one debug signing key across builds so Android accepts future updates.
-      - name: Restore stable Android debug signing key
+      - name: Restore persistent Android debug signing key
+        id: signing-key
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: bubble-shooter-debug-keystore-v2
-
-      - name: Create stable Android debug signing key when missing
+      - name: Create signing key only on first build
+        if: steps.signing-key.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore ~/.android/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
-
+          keytool -genkeypair -v \
+            -keystore ~/.android/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Bubble Shooter Debug,O=Faceless Tech,C=NG"
+      - name: Confirm signing key is present
+        run: test -s ~/.android/debug.keystore
       - name: Generate Android project
         run: npx cap add android
-
       - name: Sync web assets into Android
         run: npx cap sync android
-
-      - name: Build installable debug APK
+      - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Verify APK exists and is non-empty
+      - name: Verify APK signature
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload APK artifact
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          sha256sum "$APK"
+          ls -lh "$APK"
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: bubble-shooter-installable-apk
+          name: bubble-shooter-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
