@@ -15,17 +15,17 @@ Offline-first HTML Canvas and Capacitor 7 puzzle game.
 ## Build APK
 Push to main or manually run the Build Bubble Shooter APK workflow in GitHub Actions. Download the `bubble-shooter-debug-apk` artifact, extract it and install `app-debug.apk`.
 
-### One-time Android signing setup
-The workflow signs every APK with the same private key so future versions can update the installed app. Add these four **Actions secrets** in GitHub: Repository → Settings → Secrets and variables → Actions → New repository secret.
+## One-time Android signing setup
+The workflow requires one permanent signing key so every APK uses the same certificate. Add these four **Actions secrets** in GitHub: Repository → Settings → Secrets and variables → Actions → New repository secret.
 
 | Secret name | Value |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | Entire contents of `bubble-shooter-keystore-base64.txt` supplied separately |
-| `ANDROID_KEYSTORE_PASSWORD` | `BubbleShooter-2026-StableKey!` |
+| `ANDROID_KEYSTORE_BASE64` | Entire contents of the separately supplied `bubble-shooter-keystore-base64.txt` file |
+| `ANDROID_KEYSTORE_PASSWORD` | `BShooter-2026-7fQ9mK2vX8pL4nR6` |
 | `ANDROID_KEY_ALIAS` | `bubbleshooter` |
-| `ANDROID_KEY_PASSWORD` | `BubbleShooter-2026-StableKey!` |
+| `ANDROID_KEY_PASSWORD` | `BShooter-2026-7fQ9mK2vX8pL4nR6` |
 
-Keep the keystore and all four values private. Never commit them to this repository. The first APK signed with this new permanent key cannot update an installation signed with the old temporary GitHub Actions key; uninstall the old app once before installing the first permanently signed APK. Later APKs signed with this key will update normally.
+Keep the keystore and secrets private. Never commit the keystore or its Base64 contents to this repository. The first APK signed with this new permanent key cannot update an installation signed with either previous temporary key; uninstall the old app once before installing the first permanently signed APK. Later APKs signed with this key will update normally. Back up the keystore and password securely; losing them prevents future in-place updates.
 
 ## Local development
 Node.js 22: run `npm install`, then `npm run dev`. Build with `npm run build`.
